@@ -1,6 +1,6 @@
 import { Dirent } from "fs";
-import fs from "fs";
-import path from "path";
+import * as fs from "fs";
+import * as path from "path";
 
 describe("Distribution Tests", () => {
   it("reads lib", () => {
@@ -13,12 +13,13 @@ describe("Distribution Tests", () => {
   });
 
   it("reads JS Bundle", () => {
-
-
     let distFile: Dirent[];
     try {
-      distFile = fs.readdirSync(path.join(process.cwd(), "dist"), {withFileTypes: true})
-        .filter(d => d.isFile() && d.name.endsWith(".js"))
+      distFile = fs
+          .readdirSync(path.join(__dirname, "../../dist"), {
+            withFileTypes: true,
+          })
+          .filter((d) => d.isFile() && !d.name.endsWith("esm.js"));
     } catch (e: unknown) {
       throw new Error("Error reading JS bundle: " + e);
     }
@@ -26,11 +27,10 @@ describe("Distribution Tests", () => {
     if (distFile.length === 0)
       throw new Error("There should only be a js file in directory");
 
-
     const {
       StyledString,
       style
-    } = require(`../../dist/${distFile[0].name}`);
+    } =  require(`../../dist/${distFile[0].name}`);
     expect(StyledString).toBeDefined();
     expect(style).toBeDefined();
   });
