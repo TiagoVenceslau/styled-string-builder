@@ -10,105 +10,224 @@ import { ColorizeOptions } from "./types";
 
 // Improved array-buffer implementation using prefix/suffix stacks
 export class StyledString implements ColorizeOptions {
-  // Declare all color/style properties to satisfy TypeScript indexing and compatibility
-  black!: any;
-  red!: any;
-  green!: any;
-  yellow!: any;
-  blue!: any;
-  magenta!: any;
-  cyan!: any;
-  white!: any;
+  // Compile-time getters for colors and styles (avoid Object.defineProperty entirely)
+  // Standard foreground
+  get black() {
+    return this.foreground(StandardForegroundColors.black);
+  }
+  get red() {
+    return this.foreground(StandardForegroundColors.red);
+  }
+  get green() {
+    return this.foreground(StandardForegroundColors.green);
+  }
+  get yellow() {
+    return this.foreground(StandardForegroundColors.yellow);
+  }
+  get blue() {
+    return this.foreground(StandardForegroundColors.blue);
+  }
+  get magenta() {
+    return this.foreground(StandardForegroundColors.magenta);
+  }
+  get cyan() {
+    return this.foreground(StandardForegroundColors.cyan);
+  }
+  get white() {
+    return this.foreground(StandardForegroundColors.white);
+  }
 
-  brightBlack!: any;
-  brightRed!: any;
-  brightGreen!: any;
-  brightYellow!: any;
-  brightBlue!: any;
-  brightMagenta!: any;
-  brightCyan!: any;
-  brightWhite!: any;
+  // Bright foreground
+  get brightBlack() {
+    return this.foreground(BrightForegroundColors.brightBlack);
+  }
+  get brightRed() {
+    return this.foreground(BrightForegroundColors.brightRed);
+  }
+  get brightGreen() {
+    return this.foreground(BrightForegroundColors.brightGreen);
+  }
+  get brightYellow() {
+    return this.foreground(BrightForegroundColors.brightYellow);
+  }
+  get brightBlue() {
+    return this.foreground(BrightForegroundColors.brightBlue);
+  }
+  get brightMagenta() {
+    return this.foreground(BrightForegroundColors.brightMagenta);
+  }
+  get brightCyan() {
+    return this.foreground(BrightForegroundColors.brightCyan);
+  }
+  get brightWhite() {
+    return this.foreground(BrightForegroundColors.brightWhite);
+  }
 
-  bgBlack!: any;
-  bgRed!: any;
-  bgGreen!: any;
-  bgYellow!: any;
-  bgBlue!: any;
-  bgMagenta!: any;
-  bgCyan!: any;
-  bgWhite!: any;
+  // Standard background
+  get bgBlack() {
+    return this.background(StandardBackgroundColors.bgBlack);
+  }
+  get bgRed() {
+    return this.background(StandardBackgroundColors.bgRed);
+  }
+  get bgGreen() {
+    return this.background(StandardBackgroundColors.bgGreen);
+  }
+  get bgYellow() {
+    return this.background(StandardBackgroundColors.bgYellow);
+  }
+  get bgBlue() {
+    return this.background(StandardBackgroundColors.bgBlue);
+  }
+  get bgMagenta() {
+    return this.background(StandardBackgroundColors.bgMagenta);
+  }
+  get bgCyan() {
+    return this.background(StandardBackgroundColors.bgCyan);
+  }
+  get bgWhite() {
+    return this.background(StandardBackgroundColors.bgWhite);
+  }
 
-  bgBrightBlack!: any;
-  bgBrightRed!: any;
-  bgBrightGreen!: any;
-  bgBrightYellow!: any;
-  bgBrightBlue!: any;
-  bgBrightMagenta!: any;
-  bgBrightCyan!: any;
-  bgBrightWhite!: any;
+  // Bright background
+  get bgBrightBlack() {
+    return this.background(BrightBackgroundColors.bgBrightBlack);
+  }
+  get bgBrightRed() {
+    return this.background(BrightBackgroundColors.bgBrightRed);
+  }
+  get bgBrightGreen() {
+    return this.background(BrightBackgroundColors.bgBrightGreen);
+  }
+  get bgBrightYellow() {
+    return this.background(BrightBackgroundColors.bgBrightYellow);
+  }
+  get bgBrightBlue() {
+    return this.background(BrightBackgroundColors.bgBrightBlue);
+  }
+  get bgBrightMagenta() {
+    return this.background(BrightBackgroundColors.bgBrightMagenta);
+  }
+  get bgBrightCyan() {
+    return this.background(BrightBackgroundColors.bgBrightCyan);
+  }
+  get bgBrightWhite() {
+    return this.background(BrightBackgroundColors.bgBrightWhite);
+  }
 
-  reset!: any;
-  bold!: any;
-  dim!: any;
-  italic!: any;
-  underline!: any;
-  blink!: any;
-  inverse!: any;
-  hidden!: any;
-  strikethrough!: any;
-  doubleUnderline!: any;
-  normalColor!: any;
-  noItalicOrFraktur!: any;
-  noUnderline!: any;
-  noBlink!: any;
-  noInverse!: any;
-  noHidden!: any;
-  noStrikethrough!: any;
+  // Styles
+  get reset() {
+    return this.style(styles.reset as any);
+  }
+  get bold() {
+    return this.style(styles.bold as any);
+  }
+  get dim() {
+    return this.style(styles.dim as any);
+  }
+  get italic() {
+    return this.style(styles.italic as any);
+  }
+  get underline() {
+    return this.style(styles.underline as any);
+  }
+  get blink() {
+    return this.style(styles.blink as any);
+  }
+  get inverse() {
+    return this.style(styles.inverse as any);
+  }
+  get hidden() {
+    return this.style(styles.hidden as any);
+  }
+  get strikethrough() {
+    return this.style(styles.strikethrough as any);
+  }
+  get doubleUnderline() {
+    return this.style(styles.doubleUnderline as any);
+  }
+  get normalColor() {
+    return this.style(styles.normalColor as any);
+  }
+  get noItalicOrFraktur() {
+    return this.style(styles.noItalicOrFraktur as any);
+  }
+  get noUnderline() {
+    return this.style(styles.noUnderline as any);
+  }
+  get noBlink() {
+    return this.style(styles.noBlink as any);
+  }
+  get noInverse() {
+    return this.style(styles.noInverse as any);
+  }
+  get noHidden() {
+    return this.style(styles.noHidden as any);
+  }
+  get noStrikethrough() {
+    return this.style(styles.noStrikethrough as any);
+  }
 
   private core: string;
-  private prefixes: string[]; // push per operation; will be reversed on output
+  private prefixes: string[]; // now maintained in final output order (we update at mutation time)
   private suffixes: string[]; // push per operation; keep in order
 
-  constructor(text: string) {
+  // remove caching for single-read optimization: always rebuild on text access
+  //  private _cachedText: string | null = null;
+  //  private _dirty = true;
+
+  // expose instance-level coalesce threshold
+  private readonly coalesceThreshold: number;
+
+  private static readonly DEFAULT_COALESCE_THRESHOLD = 4096; // default when not provided
+
+  /**
+   * Coalesce prefixes into a single string when the prefixes array grows too large.
+   * This trades a one-time join (early) for reduced array/GC overhead when many mutations
+   * have been performed. It only runs on mutation and keeps semantics intact.
+   */
+  private coalescePrefixesIfNeeded() {
+    const p = this.prefixes;
+    if (p.length > this.coalesceThreshold) {
+      // join all prefixes into a single string to reduce array overhead
+      // join in reversed order so the getter (which reverse-iterates) will still output correct order
+      // i.e., prefixes are pushed in order p0, p1, ..., pN. The getter emits pN...p0.
+      // We store joined = pN + ... + p0 so that when the single element is reverse-iterated
+      // the emitted output is identical to the uncoalesced case.
+      const joined = p.slice().reverse().join("");
+      this.prefixes = [joined];
+      // no change to suffixes/core semantics; nothing else to do since text always rebuilds
+    }
+  }
+
+  constructor(text: string, options?: { coalesceThreshold?: number }) {
     this.core = text;
     this.prefixes = [];
     this.suffixes = [];
-
-    // Define getters for convenience parity with original API
-    Object.entries(StandardForegroundColors).forEach(([name, code]) => {
-      Object.defineProperty(this, name, {
-        get: () => this.foreground(code as number),
-      });
-    });
-    Object.entries(BrightForegroundColors).forEach(([name, code]) => {
-      Object.defineProperty(this, name, {
-        get: () => this.foreground(code as number),
-      });
-    });
-    Object.entries(StandardBackgroundColors).forEach(([name, code]) => {
-      Object.defineProperty(this, name, {
-        get: () => this.background(code as number),
-      });
-    });
-    Object.entries(BrightBackgroundColors).forEach(([name, code]) => {
-      Object.defineProperty(this, name, {
-        get: () => this.background(code as number),
-      });
-    });
-    Object.entries(styles).forEach(([name, code]) => {
-      Object.defineProperty(this, name, {
-        get: () => this.style(code as any),
-      });
-    });
+    this.coalesceThreshold =
+      options && typeof options.coalesceThreshold === "number"
+        ? options.coalesceThreshold
+        : StyledString.DEFAULT_COALESCE_THRESHOLD;
   }
 
   get text(): string {
-    // assemble final string using arrays only (no string concatenation)
-    const parts: string[] = [];
-    for (let i = this.prefixes.length - 1; i >= 0; i--)
-      parts.push(this.prefixes[i]);
-    parts.push(this.core);
-    for (let i = 0; i < this.suffixes.length; i++) parts.push(this.suffixes[i]);
+    const pLen = this.prefixes.length;
+    const sLen = this.suffixes.length;
+    const total = pLen + 1 + sLen;
+    const parts: string[] = new Array<string>(total);
+
+    let idx = 0;
+    // prefixes: reverse-iterate (they were pushed during mutations)
+    for (let i = pLen - 1; i >= 0; i--) {
+      parts[idx++] = this.prefixes[i];
+    }
+
+    parts[idx++] = this.core;
+
+    for (let i = 0; i < sLen; i++) {
+      parts[idx++] = this.suffixes[i];
+    }
+
     return parts.join("");
   }
 
@@ -124,8 +243,10 @@ export class StyledString implements ColorizeOptions {
   }
 
   raw(rawAnsi: string): StyledString {
+    // push prefixes (O(1)) and rely on reverse-join in getter
     this.prefixes.push(rawAnsi);
     this.suffixes.push("\x1b[0m");
+    this.coalescePrefixesIfNeeded();
     return this;
   }
 
@@ -136,6 +257,7 @@ export class StyledString implements ColorizeOptions {
     }
     this.prefixes.push(`\x1b[${n}m`);
     this.suffixes.push("\x1b[0m");
+    this.coalescePrefixesIfNeeded();
     return this;
   }
 
@@ -146,6 +268,7 @@ export class StyledString implements ColorizeOptions {
     }
     this.prefixes.push(`\x1b[${n}m`);
     this.suffixes.push("\x1b[0m");
+    this.coalescePrefixesIfNeeded();
     return this;
   }
 
@@ -158,6 +281,7 @@ export class StyledString implements ColorizeOptions {
       typeof n === "number" ? n : (styles[n as keyof typeof styles] as number);
     this.prefixes.push(`\x1b[${styleCode}m`);
     this.suffixes.push("\x1b[0m");
+    this.coalescePrefixesIfNeeded();
     return this;
   }
 
@@ -168,6 +292,7 @@ export class StyledString implements ColorizeOptions {
     }
     this.prefixes.push(`\x1b[38;5;${n}m`);
     this.suffixes.push("\x1b[0m");
+    this.coalescePrefixesIfNeeded();
     return this;
   }
 
@@ -178,6 +303,7 @@ export class StyledString implements ColorizeOptions {
     }
     this.prefixes.push(`\x1b[48;5;${n}m`);
     this.suffixes.push("\x1b[0m");
+    this.coalescePrefixesIfNeeded();
     return this;
   }
 
@@ -196,6 +322,7 @@ export class StyledString implements ColorizeOptions {
     }
     this.prefixes.push(`\x1b[38;2;${r};${g};${b}m`);
     this.suffixes.push("\x1b[0m");
+    this.coalescePrefixesIfNeeded();
     return this;
   }
 
@@ -214,6 +341,7 @@ export class StyledString implements ColorizeOptions {
     }
     this.prefixes.push(`\x1b[48;2;${r};${g};${b}m`);
     this.suffixes.push("\x1b[0m");
+    this.coalescePrefixesIfNeeded();
     return this;
   }
 }
