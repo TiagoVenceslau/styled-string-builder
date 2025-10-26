@@ -11,7 +11,7 @@ export * from "./strings";
  * - Color-related utilities from {@link colors}
  * - Constant values from {@link constants}
  * - String manipulation functions from {@link strings}
- * 
+ *
  * This module serves as the main entry point for the StyledString library, consolidating various
  * string-related functionalities into a single, easy-to-use package.
  */
