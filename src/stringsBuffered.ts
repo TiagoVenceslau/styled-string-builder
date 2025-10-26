@@ -1,8 +1,14 @@
-import { styles } from "./constants";
+import {
+  StandardForegroundColors,
+  BrightForegroundColors,
+  StandardBackgroundColors,
+  BrightBackgroundColors,
+  styles,
+} from "./constants";
 import { clear as clearFn } from "./colors";
 
 // Improved array-buffer implementation using prefix/suffix stacks
-export class BufferedStyledString {
+export class StyledString {
   private core: string;
   private prefixes: string[]; // push per operation; will be reversed on output
   private suffixes: string[]; // push per operation; keep in order
@@ -11,88 +17,155 @@ export class BufferedStyledString {
     this.core = text;
     this.prefixes = [];
     this.suffixes = [];
+
+    // Define getters for convenience parity with original API
+    Object.entries(StandardForegroundColors).forEach(([name, code]) => {
+      Object.defineProperty(this, name, {
+        get: () => this.foreground(code as number),
+      });
+    });
+    Object.entries(BrightForegroundColors).forEach(([name, code]) => {
+      Object.defineProperty(this, name, {
+        get: () => this.foreground(code as number),
+      });
+    });
+    Object.entries(StandardBackgroundColors).forEach(([name, code]) => {
+      Object.defineProperty(this, name, {
+        get: () => this.background(code as number),
+      });
+    });
+    Object.entries(BrightBackgroundColors).forEach(([name, code]) => {
+      Object.defineProperty(this, name, {
+        get: () => this.background(code as number),
+      });
+    });
+    Object.entries(styles).forEach(([name, code]) => {
+      Object.defineProperty(this, name, {
+        get: () => this.style(code as any),
+      });
+    });
   }
 
   get text(): string {
-    // assemble final string: prefixes (reverse order), core, suffixes (in order)
-    let pre = "";
-    for (let i = this.prefixes.length - 1; i >= 0; i--) pre += this.prefixes[i];
-    const suf = this.suffixes.join("");
-    return pre + this.core + suf;
+    // assemble final string using arrays only (no string concatenation)
+    const parts: string[] = [];
+    for (let i = this.prefixes.length - 1; i >= 0; i--)
+      parts.push(this.prefixes[i]);
+    parts.push(this.core);
+    for (let i = 0; i < this.suffixes.length; i++) parts.push(this.suffixes[i]);
+    return parts.join("");
   }
 
   toString(): string {
     return this.text;
   }
 
-  clear(): BufferedStyledString {
-    // clear only the core; prefixes/suffixes may contain ANSI codes; for simplicity, clear all
+  clear(): StyledString {
     this.core = clearFn(this.text) as string;
     this.prefixes = [];
     this.suffixes = [];
     return this;
   }
 
-  raw(rawAnsi: string): BufferedStyledString {
-    // raw wraps the current content once: add prefix and suffix
+  raw(rawAnsi: string): StyledString {
     this.prefixes.push(rawAnsi);
     this.suffixes.push("\x1b[0m");
     return this;
   }
 
-  foreground(n: number): BufferedStyledString {
-    const code = `\x1b[${n}m`;
-    this.prefixes.push(code);
+  foreground(n: number): StyledString {
+    if (isNaN(n)) {
+      console.warn(`Invalid color number on the ANSI scale: ${n}. ignoring...`);
+      return this;
+    }
+    this.prefixes.push(`\x1b[${n}m`);
     this.suffixes.push("\x1b[0m");
     return this;
   }
 
-  background(n: number): BufferedStyledString {
-    // roughly same as foreground but caller will choose code
-    const code = `\x1b[${n}m`;
-    this.prefixes.push(code);
+  background(n: number): StyledString {
+    if (isNaN(n)) {
+      console.warn(`Invalid color number on the ANSI scale: ${n}. ignoring...`);
+      return this;
+    }
+    this.prefixes.push(`\x1b[${n}m`);
     this.suffixes.push("\x1b[0m");
     return this;
   }
 
-  style(n: number | keyof typeof styles): BufferedStyledString {
+  style(n: number | keyof typeof styles): StyledString {
+    if (typeof n === "string" && !(n in styles)) {
+      console.warn(`Invalid style: ${n}`);
+      return this;
+    }
     const styleCode =
-      typeof n === "number" ? n : styles[n as keyof typeof styles];
-    const code = `\x1b[${styleCode}m`;
-    this.prefixes.push(code);
+      typeof n === "number" ? n : (styles[n as keyof typeof styles] as number);
+    this.prefixes.push(`\x1b[${styleCode}m`);
     this.suffixes.push("\x1b[0m");
     return this;
   }
 
-  color256(n: number): BufferedStyledString {
-    const code = `\x1b[38;5;${n}m`;
-    this.prefixes.push(code);
+  color256(n: number): StyledString {
+    if (isNaN(n) || n < 0 || n > 255) {
+      console.warn(`Invalid color number on the 256 scale: ${n}. ignoring...`);
+      return this;
+    }
+    this.prefixes.push(`\x1b[38;5;${n}m`);
     this.suffixes.push("\x1b[0m");
     return this;
   }
 
-  bgColor256(n: number): BufferedStyledString {
-    const code = `\x1b[48;5;${n}m`;
-    this.prefixes.push(code);
+  bgColor256(n: number): StyledString {
+    if (isNaN(n) || n < 0 || n > 255) {
+      console.warn(`Invalid color number on the 256 scale: ${n}. ignoring...`);
+      return this;
+    }
+    this.prefixes.push(`\x1b[48;5;${n}m`);
     this.suffixes.push("\x1b[0m");
     return this;
   }
 
-  rgb(r: number, g: number, b: number): BufferedStyledString {
-    const code = `\x1b[38;2;${r};${g};${b}m`;
-    this.prefixes.push(code);
+  rgb(r: number, g: number, b: number): StyledString {
+    if (isNaN(r) || isNaN(g) || isNaN(b)) {
+      console.warn(
+        `Invalid RGB color values: r=${r}, g=${g}, b=${b}. Ignoring...`
+      );
+      return this;
+    }
+    if ([r, g, b].some((v) => v < 0 || v > 255)) {
+      console.warn(
+        `Invalid RGB color values: r=${r}, g=${g}, b=${b}. Ignoring...`
+      );
+      return this;
+    }
+    this.prefixes.push(`\x1b[38;2;${r};${g};${b}m`);
     this.suffixes.push("\x1b[0m");
     return this;
   }
 
-  bgRgb(r: number, g: number, b: number): BufferedStyledString {
-    const code = `\x1b[48;2;${r};${g};${b}m`;
-    this.prefixes.push(code);
+  bgRgb(r: number, g: number, b: number): StyledString {
+    if (isNaN(r) || isNaN(g) || isNaN(b)) {
+      console.warn(
+        `Invalid RGB color values: r=${r}, g=${g}, b=${b}. Ignoring...`
+      );
+      return this;
+    }
+    if ([r, g, b].some((v) => v < 0 || v > 255)) {
+      console.warn(
+        `Invalid RGB color values: r=${r}, g=${g}, b=${b}. Ignoring...`
+      );
+      return this;
+    }
+    this.prefixes.push(`\x1b[48;2;${r};${g};${b}m`);
     this.suffixes.push("\x1b[0m");
     return this;
   }
 }
 
+export function style(...t: string[]) {
+  return new StyledString(t.join(" "));
+}
+
 export function styleBuffered(...t: string[]) {
-  return new BufferedStyledString(t.join(" "));
+  return style(...t);
 }

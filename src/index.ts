@@ -1,6 +1,6 @@
 export * from "./colors";
 export * from "./constants";
-export * from "./strings";
+export * from "./stringsBuffered";
 
 /**
  * @module StyledString

@@ -4,8 +4,8 @@ import {
   StandardBackgroundColors,
   StandardForegroundColors,
   styles,
-} from "./constants";
-import { clear as clearFn } from "./colors";
+  clear as clearFn,
+} from "../../src";
 
 /**
  * New default StyledString uses prefix/suffix buffered stacks to avoid unshift cost.
