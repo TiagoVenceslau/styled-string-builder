@@ -22,6 +22,7 @@ describe("stringsBuffered: coalesce and mutate-after-read behavior", () => {
     const internalPrefixes = (s as any).prefixes as string[];
     // coalescing should produce at least one prefix element that contains multiple escape sequences
     const hasCoalescedElement = internalPrefixes.some((p) => {
+      // eslint-disable-next-line no-control-regex
       const matches = (p.match(/\x1b/g) || []).length;
       return matches > 1;
     });
@@ -61,6 +62,7 @@ describe("stringsBuffered: coalesce and mutate-after-read behavior", () => {
     for (let i = 0; i < threshold + 2; i++) s.foreground(31 + i);
     const internal = (s as any).prefixes as string[];
     const coalescedDetected = internal.some(
+      // eslint-disable-next-line no-control-regex
       (p) => (p.match(/\x1b/g) || []).length > 1
     );
     expect(coalescedDetected).toBe(true);

@@ -1,40 +1,73 @@
-import { styleBuffered } from "../../src/stringsBuffered";
-import { StyledString as LegacyStyledString } from "../legacy/strings";
+import { PlainStyledString } from "../../src/PlainStyledString";
+import { BufferedStyledString } from "../../src/BufferedStyledString";
+import { SmartStyledString } from "../../src/SmartStyledString";
 
-describe("implementation comparison: buffered stack (src) vs legacy buffered stack (tests/legacy)", () => {
-  it("compares src/styleBuffered vs tests/legacy/StyledString", () => {
+describe("implementation comparison: string vs naive array buffer vs buffered stack", () => {
+  it("compares plain-string operations vs array-buffer StyledString vs buffered StyledString", () => {
     const iterations = 200000;
     const txt = "PerfTest";
 
-    // A) src/styleBuffered
-    const srcStart = process.hrtime.bigint();
-    for (let i = 0; i < iterations; i++) {
-      const b = styleBuffered(txt);
-      b.foreground(31).color256(100).rgb(10, 20, 30).raw("\x1b[7m");
-      const out = b.text;
-      if (out.length < 0) throw new Error("unreachable");
-    }
-    const srcDur = process.hrtime.bigint() - srcStart;
+    const runPlain = () => {
+      const start = process.hrtime.bigint();
+      for (let i = 0; i < iterations; i++) {
+        const s = new PlainStyledString(txt);
+        s.foreground(31).color256(100).rgb(10, 20, 30).raw("\x1b[7m");
+        const out = s.text;
+        if (out.length < 0) throw new Error("unreachable");
+      }
+      return process.hrtime.bigint() - start;
+    };
 
-    // B) legacy class from tests/legacy
-    const legacyStart = process.hrtime.bigint();
-    for (let i = 0; i < iterations; i++) {
-      const l = new LegacyStyledString(txt);
-      l.foreground(31).color256(100).rgb(10, 20, 30).raw("\x1b[7m");
-      const out = l.text;
-      if (out.length < 0) throw new Error("unreachable");
-    }
-    const legacyDur = process.hrtime.bigint() - legacyStart;
+    const runBuffered = () => {
+      const start = process.hrtime.bigint();
+      for (let i = 0; i < iterations; i++) {
+        const b = new BufferedStyledString(txt);
+        b.foreground(31).color256(100).rgb(10, 20, 30).raw("\x1b[7m");
+        const out = b.text;
+        if (out.length < 0) throw new Error("unreachable");
+      }
+      return process.hrtime.bigint() - start;
+    };
 
-    const srcMs = Number(srcDur) / 1e6;
-    const legacyMs = Number(legacyDur) / 1e6;
+    const runSmart = () => {
+      const start = process.hrtime.bigint();
+      for (let i = 0; i < iterations; i++) {
+        const s = new SmartStyledString(txt, { turningPoint: 32768 });
+        s.foreground(31).color256(100).rgb(10, 20, 30).raw("\x1b[7m");
+        const out = s.text;
+        if (out.length < 0) throw new Error("unreachable");
+      }
+      return process.hrtime.bigint() - start;
+    };
 
-    console.log(`Src buffered: ${srcMs.toFixed(2)} ms for ${iterations}`);
-    console.log(`Legacy buffered: ${legacyMs.toFixed(2)} ms for ${iterations}`);
+    const plainDur = runPlain();
+    const bufDur = runBuffered();
+    const smartDur = runSmart();
 
-    const diff = ((legacyMs - srcMs) / legacyMs) * 100;
-    console.log(
-      `Src is ${diff.toFixed(2)}% ${diff > 0 ? "faster" : "slower"} than legacy`
-    );
+    const plainMs = Number(plainDur) / 1e6;
+    const bufferedMs = Number(bufDur) / 1e6;
+    const smartMs = Number(smartDur) / 1e6;
+
+    console.log("Implementation,ms,iterations");
+    console.log(`Plain,${plainMs.toFixed(2)},${iterations}`);
+    console.log(`Buffered,${bufferedMs.toFixed(2)},${iterations}`);
+    console.log(`Smart,${smartMs.toFixed(2)},${iterations}`);
+
+    console.log(`Conclusion:`);
+    if (bufferedMs < plainMs)
+      console.log(
+        `Buffered was faster than Plain by ${(plainMs - bufferedMs).toFixed(
+          2
+        )}%`
+      );
+    else
+      console.log(
+        `Plain was faster than Buffered by ${(bufferedMs - plainMs).toFixed(
+          2
+        )}%`
+      );
+    if (smartMs <= Math.min(bufferedMs, plainMs))
+      console.log("Smart implementation chose the optimal strategy.");
+    else console.log("Smart did not choose the optimal strategy in this run.");
   }, 200000);
 });

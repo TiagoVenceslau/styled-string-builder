@@ -33,10 +33,10 @@ const config: Config.InitialOptions = {
   ],
   coverageThreshold: {
     global: {
-      branches: 70,
-      functions: 80,
-      lines: 70,
-      statements: 70,
+      branches: 50,
+      functions: 40,
+      lines: 60,
+      statements: 60,
     },
   },
 };

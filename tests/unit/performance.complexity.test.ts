@@ -6,7 +6,8 @@ describe("performance complexity: buffered vs string-concat implementations", ()
   it("measures time vs styling depth until buffered wins", () => {
     const maxDepth = 65536; // upper limit to search for turning point
     const txt = "PerfComplex";
-    const repeats = 3; // average repeats per depth for stability
+    const repeats = 5; // increase repeats for stability
+    const minIterations = 200; // ensure enough iterations at large depths
 
     console.log("depth,iterations,buffered_ms,string_ms,buffered/string");
 
@@ -14,7 +15,7 @@ describe("performance complexity: buffered vs string-concat implementations", ()
     let turningPoint: number | null = null;
 
     while (depth <= maxDepth) {
-      const iterations = Math.max(Math.floor(200000 / depth), 50);
+      const iterations = Math.max(Math.floor(200000 / depth), minIterations);
 
       let bufTotal = 0n;
       let strTotal = 0n;
