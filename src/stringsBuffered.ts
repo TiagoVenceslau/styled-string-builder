@@ -6,9 +6,65 @@ import {
   styles,
 } from "./constants";
 import { clear as clearFn } from "./colors";
+import { ColorizeOptions } from "./types";
 
 // Improved array-buffer implementation using prefix/suffix stacks
-export class StyledString {
+export class StyledString implements ColorizeOptions {
+  // Declare all color/style properties to satisfy TypeScript indexing and compatibility
+  black!: any;
+  red!: any;
+  green!: any;
+  yellow!: any;
+  blue!: any;
+  magenta!: any;
+  cyan!: any;
+  white!: any;
+
+  brightBlack!: any;
+  brightRed!: any;
+  brightGreen!: any;
+  brightYellow!: any;
+  brightBlue!: any;
+  brightMagenta!: any;
+  brightCyan!: any;
+  brightWhite!: any;
+
+  bgBlack!: any;
+  bgRed!: any;
+  bgGreen!: any;
+  bgYellow!: any;
+  bgBlue!: any;
+  bgMagenta!: any;
+  bgCyan!: any;
+  bgWhite!: any;
+
+  bgBrightBlack!: any;
+  bgBrightRed!: any;
+  bgBrightGreen!: any;
+  bgBrightYellow!: any;
+  bgBrightBlue!: any;
+  bgBrightMagenta!: any;
+  bgBrightCyan!: any;
+  bgBrightWhite!: any;
+
+  reset!: any;
+  bold!: any;
+  dim!: any;
+  italic!: any;
+  underline!: any;
+  blink!: any;
+  inverse!: any;
+  hidden!: any;
+  strikethrough!: any;
+  doubleUnderline!: any;
+  normalColor!: any;
+  noItalicOrFraktur!: any;
+  noUnderline!: any;
+  noBlink!: any;
+  noInverse!: any;
+  noHidden!: any;
+  noStrikethrough!: any;
+
   private core: string;
   private prefixes: string[]; // push per operation; will be reversed on output
   private suffixes: string[]; // push per operation; keep in order

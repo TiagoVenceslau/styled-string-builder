@@ -1,9 +1,3 @@
-import {
-  colorizeANSI,
-  colorize256,
-  colorizeRGB,
-  raw as rawFn,
-} from "../../src/colors";
 import { styleBuffered } from "../../src/stringsBuffered";
 import { StyledString as LegacyStyledString } from "../legacy/strings";
 
