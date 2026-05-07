@@ -1,6 +1,6 @@
 {
   "name": "styled-string-builder",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "String Styler class based on a builder design pattern",
   "type": "module",
   "exports": {
