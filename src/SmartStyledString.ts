@@ -31,63 +31,63 @@ export class SmartStyledString extends StyledStringBase {
   }
 
   // override mutators to proxy to impl and also track prefixes count
-  raw(rawAnsi: string): this {
+  override raw(rawAnsi: string): this {
     this.impl.raw(rawAnsi);
     this.syncFromImpl();
     this.maybeSwitchImpl();
     return this;
   }
 
-  foreground(n: number): this {
+  override foreground(n: number): this {
     this.impl.foreground(n);
     this.syncFromImpl();
     this.maybeSwitchImpl();
     return this;
   }
 
-  background(n: number): this {
+  override background(n: number): this {
     this.impl.background(n);
     this.syncFromImpl();
     this.maybeSwitchImpl();
     return this;
   }
 
-  style(n: number | keyof typeof import("./constants").styles): this {
+  override style(n: number | keyof typeof import("./constants").styles): this {
     (this.impl as any).style(n as any);
     this.syncFromImpl();
     this.maybeSwitchImpl();
     return this;
   }
 
-  color256(n: number): this {
+  override color256(n: number): this {
     this.impl.color256(n);
     this.syncFromImpl();
     this.maybeSwitchImpl();
     return this;
   }
 
-  bgColor256(n: number): this {
+  override bgColor256(n: number): this {
     this.impl.bgColor256(n);
     this.syncFromImpl();
     this.maybeSwitchImpl();
     return this;
   }
 
-  rgb(r: number, g: number, b: number): this {
+  override rgb(r: number, g: number, b: number): this {
     this.impl.rgb(r, g, b);
     this.syncFromImpl();
     this.maybeSwitchImpl();
     return this;
   }
 
-  bgRgb(r: number, g: number, b: number): this {
+  override bgRgb(r: number, g: number, b: number): this {
     this.impl.bgRgb(r, g, b);
     this.syncFromImpl();
     this.maybeSwitchImpl();
     return this;
   }
 
-  clear(): this {
+  override clear(): this {
     this.impl.clear();
     this.syncFromImpl();
     return this;
